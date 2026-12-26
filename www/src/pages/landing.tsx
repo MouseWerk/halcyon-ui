@@ -15,19 +15,15 @@ import { Nav, NavItem } from "@/components/ui/nav"
 import { Avatar } from "@/components/ui/avatar"
 import { Counter } from "@/components/ui/counter"
 import { toast } from "@/components/ui/toast"
-import { GRID, glyphs, type GlyphName } from "@/lib/dot-matrix"
+import { type GlyphName } from "@/lib/dot-matrix"
 import { useTheme } from "@/hooks/use-theme"
 import { Code, Command } from "../site/code"
 import { NPX, REPO } from "../site/shell"
 import { catalog as demos, groups } from "../site/catalog"
 import { href } from "../router"
-import { IconArrow, IconBag, IconChart, IconGithub, IconGrid, IconServer, IconSettings, IconUsers } from "../site/icons"
+import { IconBag, IconChart, IconGithub, IconGrid, IconServer, IconSettings, IconUsers } from "../site/icons"
 
 const wrap = "mx-auto w-full max-w-[1280px] px-[max(20px,env(safe-area-inset-left))]"
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <div className="font-mono text-[11px] uppercase tracking-[.18em] text-muted">{children}</div>
-}
 
 function Hero() {
   const { theme } = useTheme()
@@ -37,24 +33,18 @@ function Hero() {
       <div className="pointer-events-none absolute left-1/2 top-[38%] size-[900px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,var(--hc-glow-soft),transparent)] opacity-50" />
 
       <div className={cn(wrap, "relative flex flex-col items-center pb-16 pt-14 text-center sm:pt-20")}>
-        <a href={href("/docs/components/theme-switch")} className="animate-hc-rise">
-          <Badge tone="glow" className="py-1.5 pl-2.5 pr-3 text-[12.5px]">
-            v0.1 &middot; {demos.length} components, copy-paste ready
-          </Badge>
-        </a>
-
-        <h1 className="mt-7 max-w-[15ch] text-balance text-[clamp(44px,8vw,96px)] font-bold leading-[.95] tracking-[-.045em] animate-hc-rise [animation-delay:80ms]">
+        <h1 className="max-w-[15ch] text-balance text-[clamp(44px,8vw,96px)] font-bold leading-[.95] tracking-[-.045em] animate-hc-rise [animation-delay:80ms]">
           Interfaces you want to{" "}
           <span className="font-dot font-black tracking-[-.02em] text-glow-ink text-glow-shadow">press</span>.
         </h1>
 
         <p className="mt-6 max-w-[56ch] text-pretty text-[17px] leading-relaxed text-muted animate-hc-rise [animation-delay:160ms]">
           Halcyon UI is a set of tactile React components with soft surfaces, dot-matrix icons and springy motion.
-          You copy them into your project and they are yours. Built on Tailwind CSS v4.
+          You copy the {demos.length} components into your project and they are yours. Built on Tailwind CSS v4.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3 animate-hc-rise [animation-delay:240ms]">
-          <a href={href("/docs")}><Button variant="glow" size="lg">Get started <IconArrow /></Button></a>
+          <a href={href("/docs")}><Button variant="glow" size="lg">Get started</Button></a>
           <a href={REPO} target="_blank" rel="noreferrer"><Button size="lg"><IconGithub /> GitHub</Button></a>
         </div>
 
@@ -101,73 +91,6 @@ function Hero() {
         </div>
       </div>
     </section>
-  )
-}
-
-/**
- * Renders each glyph once into a small image (re-rendered on theme change).
- * The marquee then shows plain <img> tiles instead of 80 live canvases.
- */
-function useGlyphSprites(names: GlyphName[], size: number) {
-  const { theme } = useTheme()
-  const [urls, setUrls] = React.useState<Partial<Record<GlyphName, string>>>({})
-  React.useEffect(() => {
-    const cs = getComputedStyle(document.documentElement)
-    const ink = cs.getPropertyValue("--hc-ink").trim() || "#222"
-    const glow = cs.getPropertyValue("--hc-glow").trim() || "#ffa726"
-    const dpr = Math.min(2, window.devicePixelRatio || 1)
-    const cell = size / GRID
-    const out: Partial<Record<GlyphName, string>> = {}
-    for (const n of names) {
-      const c = document.createElement("canvas")
-      c.width = c.height = Math.round(size * dpr)
-      const ctx = c.getContext("2d")!
-      ctx.scale(dpr, dpr)
-      for (const [x, y] of glyphs[n]) {
-        const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell
-        ctx.globalAlpha = 1; ctx.fillStyle = ink
-        ctx.beginPath(); ctx.arc(cx, cy, cell * 0.36, 0, Math.PI * 2); ctx.fill()
-        ctx.globalAlpha = 0.35; ctx.fillStyle = glow
-        ctx.beginPath(); ctx.arc(cx, cy, cell * 0.5, 0, Math.PI * 2); ctx.fill()
-      }
-      out[n] = c.toDataURL()
-    }
-    setUrls(out)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, size])
-  return urls
-}
-
-/** Plays a CSS animation only while the element is on screen. */
-function useOnScreen<T extends Element>() {
-  const ref = React.useRef<T>(null)
-  const [on, setOn] = React.useState(false)
-  React.useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: "100px" })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return [ref, on] as const
-}
-
-function GlyphMarquee() {
-  const names = Object.keys(glyphs) as GlyphName[]
-  const sprites = useGlyphSprites(names, 30)
-  const [ref, onScreen] = useOnScreen<HTMLDivElement>()
-  // one copy must be wider than the widest screen (ultrawide 3440px) for a seamless loop
-  const row = [...names, ...names, ...names, ...names]
-  return (
-    <div ref={ref} className="relative overflow-hidden border-y border-line py-6 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-      <div className="animate-marquee flex w-max gap-6 will-change-transform" style={{ animationPlayState: onScreen ? "running" : "paused" }}>
-        {[...row, ...row].map((n, i) => (
-          <div key={i} className="grid size-16 shrink-0 place-items-center rounded-[18px] bg-bg shadow-inset-sm">
-            {sprites[n] ? <img src={sprites[n]} alt="" width={30} height={30} decoding="async" draggable={false} /> : <span className="size-[30px]" />}
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }
 
@@ -267,9 +190,8 @@ function Features() {
   return (
     <section className={cn(wrap, "mt-28 cv-auto")}>
       <div className="mb-10 flex flex-col gap-3">
-        <Eyebrow>Why Halcyon</Eyebrow>
         <h2 className="m-0 max-w-[22ch] text-balance text-[clamp(30px,4vw,46px)] font-bold leading-[1.05] tracking-[-.035em]">
-          Soft to look at. Satisfying to use.
+          What you get
         </h2>
       </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -346,12 +268,11 @@ function Showcase() {
     <section className={cn(wrap, "mt-28 cv-auto")}>
       <div className="mb-10 flex flex-wrap items-end gap-6">
         <div className="flex flex-col gap-3">
-          <Eyebrow>Example</Eyebrow>
           <h2 className="m-0 max-w-[20ch] text-balance text-[clamp(30px,4vw,46px)] font-bold leading-[1.05] tracking-[-.035em]">
             A whole admin panel, from the same parts.
           </h2>
         </div>
-        <a href={href("/examples/dashboard")} className="ml-auto"><Button>Open the dashboard <IconArrow /></Button></a>
+        <a href={href("/examples/dashboard")} className="ml-auto"><Button>Open the dashboard</Button></a>
       </div>
 
       <div className="rounded-[28px] bg-bg p-3 shadow-inset sm:p-5">
@@ -381,15 +302,14 @@ function ComponentGrid() {
   return (
     <section className={cn(wrap, "mt-28 cv-auto")}>
       <div className="mb-10 flex flex-col gap-3">
-        <Eyebrow>Components</Eyebrow>
         <h2 className="m-0 text-balance text-[clamp(30px,4vw,46px)] font-bold leading-[1.05] tracking-[-.035em]">
-          {demos.length} pieces. All of them pressable.
+          All {demos.length} components
         </h2>
       </div>
       <div className="flex flex-col gap-3">
         {groups.map((g) => (
           <div key={g} className="grid grid-cols-1 items-start gap-3 rounded-[22px] bg-bg p-3 shadow-inset sm:grid-cols-[120px_minmax(0,1fr)] sm:items-center sm:p-4">
-            <div className="flex items-center gap-2 px-1.5 font-mono text-[10.5px] uppercase tracking-[.16em] text-muted">
+            <div className="flex items-center gap-2 px-1.5 text-[14px] font-medium text-muted">
               {g}
               <span className="text-glow-ink">{demos.filter((d) => d.group === g).length}</span>
             </div>
@@ -418,14 +338,11 @@ function FinalCta() {
       <Card animate={false} className="relative overflow-hidden px-6 py-14 text-center sm:px-14">
         <div className="dot-field pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(60%_80%_at_50%_100%,black,transparent)]" />
         <div className="relative flex flex-col items-center gap-6">
-          <div className="grid size-20 place-items-center rounded-[22px] bg-bg shadow-inset">
-            <DotIcon icon="bolt" size={42} />
-          </div>
           <h2 className="m-0 max-w-[18ch] text-balance text-[clamp(30px,4vw,46px)] font-bold leading-[1.05] tracking-[-.035em]">
-            Start with one switch. Keep going.
+            Start with one switch
           </h2>
           <Command cmd={`${NPX} add theme-switch`} className="w-full max-w-[540px]" />
-          <a href={href("/docs/components/theme-switch")} className="inline-flex items-center gap-2 text-[13.5px] font-medium text-muted transition-colors hover:text-ink">Browse all {demos.length} components <IconArrow className="size-4" /></a>
+          <a href={href("/docs/components/theme-switch")} className="text-[14px] font-medium underline underline-offset-4">Browse all {demos.length} components</a>
         </div>
       </Card>
     </section>
@@ -436,7 +353,6 @@ export function Landing() {
   return (
     <>
       <Hero />
-      <GlyphMarquee />
       <Features />
       <Showcase />
       <ComponentGrid />

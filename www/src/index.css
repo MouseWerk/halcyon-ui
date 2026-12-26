@@ -24,8 +24,6 @@
 .code-block .tk-n { color: #7a6200; } /* readable amber on the light well */
 :is(.dark, [data-theme="dark"]) .code-block .tk-n { color: var(--hc-warn); }
 
-@keyframes marquee { to { transform: translateX(-50%); } }
-.animate-marquee { animation: marquee 40s linear infinite; }
 
 @keyframes float-a { 50% { transform: translateY(-8px) rotate(-1deg); } }
 @keyframes float-b { 50% { transform: translateY(6px) rotate(1deg); } }

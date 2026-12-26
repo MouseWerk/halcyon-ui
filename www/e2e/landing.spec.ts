@@ -29,5 +29,5 @@ test("landing admin preview has a working sidebar on every screen size", async (
 
 test("landing renders the component count from the catalog", async ({ page }) => {
   await go(page, "/")
-  await expect(page.getByText(new RegExp(`${catalog.length} pieces`))).toBeVisible()
+  await expect(page.getByRole("heading", { name: new RegExp(`${catalog.length} components`) })).toBeVisible()
 })
